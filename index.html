@@ -190,6 +190,39 @@
             border: none;
         }
 
+        .player-overlay {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            background: rgba(0, 0, 0, 0.8);
+            display: none;
+            align-items: center;
+            justify-content: center;
+            z-index: 10;
+            border-radius: 15px;
+            cursor: pointer;
+        }
+
+        .player-overlay.show {
+            display: flex;
+        }
+
+        .overlay-content {
+            text-align: center;
+            color: white;
+        }
+
+        .overlay-content h2 {
+            font-size: 48px;
+            margin-bottom: 20px;
+        }
+
+        .overlay-content p {
+            font-size: 24px;
+        }
+
         .now-playing {
             padding: 15px;
             background: #f8f9fa;
@@ -341,6 +374,12 @@
             </div>
             <div class="video-container">
                 <div id="player"></div>
+                <div class="player-overlay" id="playerOverlay">
+                    <div class="overlay-content">
+                        <h2>▶️</h2>
+                        <p>Klikkaa tästä jatkaaksesi</p>
+                    </div>
+                </div>
             </div>
         </div>
 
@@ -390,12 +429,21 @@
         const playerSection = document.getElementById('playerSection');
         const nowPlaying = document.getElementById('nowPlaying');
         const currentTitle = document.getElementById('currentTitle');
+        const playerOverlay = document.getElementById('playerOverlay');
         const timerDisplay = document.getElementById('timerDisplay');
         const startTimerBtn = document.getElementById('startTimer');
         const pauseTimerBtn = document.getElementById('pauseTimer');
         const resetTimerBtn = document.getElementById('resetTimer');
         const timeUpModal = document.getElementById('timeUpModal');
         const closeModalBtn = document.getElementById('closeModal');
+
+        // Overlay click handler - resume video
+        playerOverlay.addEventListener('click', () => {
+            if (player && player.playVideo) {
+                player.playVideo();
+                playerOverlay.classList.remove('show');
+            }
+        });
 
         // YouTube IFrame API callback
         function onYouTubeIframeAPIReady() {
@@ -428,9 +476,16 @@
         }
 
         function onPlayerStateChange(event) {
-            // If video ends, you could auto-load next video or do something else
-            if (event.data == YT.PlayerState.ENDED) {
-                console.log('Video ended');
+            // Show overlay when video is paused or ended to block YouTube's interface
+            if (event.data == YT.PlayerState.PAUSED) {
+                console.log('Video paused - showing overlay');
+                playerOverlay.classList.add('show');
+            } else if (event.data == YT.PlayerState.PLAYING) {
+                console.log('Video playing - hiding overlay');
+                playerOverlay.classList.remove('show');
+            } else if (event.data == YT.PlayerState.ENDED) {
+                console.log('Video ended - showing overlay');
+                playerOverlay.classList.add('show');
             }
         }
 
@@ -597,6 +652,7 @@
             console.log('Player object:', player);
             
             playerSection.classList.remove('hidden');
+            playerOverlay.classList.remove('show'); // Hide overlay for new video
             currentTitle.textContent = title;
             
             if (playerReady && player && player.loadVideoById) {
@@ -690,3 +746,4 @@
     </script>
 </body>
 </html>
+
