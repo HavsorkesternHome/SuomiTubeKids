@@ -1,0 +1,692 @@
+<!DOCTYPE html>
+<html lang="fi">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Suomalaiset Lasten Videot</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            min-height: 100vh;
+            padding: 20px;
+        }
+
+        .container {
+            max-width: 1200px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 20px;
+            padding: 30px;
+            box-shadow: 0 20px 60px rgba(0,0,0,0.3);
+        }
+
+        h1 {
+            text-align: center;
+            color: #667eea;
+            margin-bottom: 30px;
+            font-size: 2.5em;
+        }
+
+        .controls {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 15px;
+            margin-bottom: 30px;
+            align-items: center;
+        }
+
+        .theme-buttons {
+            display: flex;
+            gap: 10px;
+            flex-wrap: wrap;
+            flex: 1;
+        }
+
+        .theme-btn {
+            padding: 12px 24px;
+            border: none;
+            border-radius: 25px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+            background: #f0f0f0;
+            color: #333;
+        }
+
+        .theme-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(0,0,0,0.2);
+        }
+
+        .theme-btn.active {
+            background: #667eea;
+            color: white;
+        }
+
+        .search-container {
+            display: flex;
+            gap: 10px;
+            flex: 1;
+            min-width: 300px;
+        }
+
+        .search-input {
+            flex: 1;
+            padding: 12px 20px;
+            border: 2px solid #667eea;
+            border-radius: 25px;
+            font-size: 16px;
+            outline: none;
+        }
+
+        .search-btn {
+            padding: 12px 30px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 25px;
+            font-size: 16px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .search-btn:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+        }
+
+        .timer-section {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 15px;
+            margin-bottom: 20px;
+        }
+
+        .timer-display {
+            font-size: 32px;
+            font-weight: bold;
+            color: #667eea;
+            min-width: 100px;
+        }
+
+        .timer-display.warning {
+            color: #ff6b6b;
+            animation: pulse 1s infinite;
+        }
+
+        @keyframes pulse {
+            0%, 100% { opacity: 1; }
+            50% { opacity: 0.6; }
+        }
+
+        .timer-btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 20px;
+            font-size: 14px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .start-btn {
+            background: #51cf66;
+            color: white;
+        }
+
+        .pause-btn {
+            background: #ffd43b;
+            color: #333;
+        }
+
+        .reset-btn {
+            background: #ff6b6b;
+            color: white;
+        }
+
+        .timer-btn:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 3px 10px rgba(0,0,0,0.2);
+        }
+
+        .timer-btn:disabled {
+            opacity: 0.5;
+            cursor: not-allowed;
+            transform: none;
+        }
+
+        .player-section {
+            margin-bottom: 30px;
+        }
+
+        .video-container {
+            position: relative;
+            padding-bottom: 56.25%;
+            height: 0;
+            overflow: hidden;
+            border-radius: 15px;
+            background: #000;
+            margin-bottom: 15px;
+        }
+
+        #player {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            border: none;
+        }
+
+        .now-playing {
+            padding: 15px;
+            background: #f8f9fa;
+            border-radius: 10px;
+            margin-bottom: 10px;
+        }
+
+        .now-playing h3 {
+            color: #667eea;
+            margin-bottom: 5px;
+            font-size: 14px;
+        }
+
+        .now-playing p {
+            color: #333;
+            font-size: 16px;
+        }
+
+        .video-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fill, minmax(280px, 1fr));
+            gap: 20px;
+            margin-top: 20px;
+        }
+
+        .video-card {
+            cursor: pointer;
+            border-radius: 12px;
+            overflow: hidden;
+            background: #f8f9fa;
+            transition: all 0.3s;
+        }
+
+        .video-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0,0,0,0.15);
+        }
+
+        .video-thumbnail {
+            width: 100%;
+            aspect-ratio: 16/9;
+            object-fit: cover;
+        }
+
+        .video-info {
+            padding: 15px;
+        }
+
+        .video-title {
+            font-weight: bold;
+            color: #333;
+            font-size: 14px;
+            line-height: 1.4;
+            display: -webkit-box;
+            -webkit-line-clamp: 2;
+            -webkit-box-orient: vertical;
+            overflow: hidden;
+        }
+
+        .loading {
+            text-align: center;
+            padding: 40px;
+            font-size: 18px;
+            color: #667eea;
+        }
+
+        .error {
+            text-align: center;
+            padding: 40px;
+            color: #ff6b6b;
+            font-size: 18px;
+        }
+
+        .time-up-modal {
+            display: none;
+            position: fixed;
+            top: 0;
+            left: 0;
+            right: 0;
+            bottom: 0;
+            background: rgba(0,0,0,0.8);
+            z-index: 1000;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .time-up-modal.show {
+            display: flex;
+        }
+
+        .modal-content {
+            background: white;
+            padding: 40px;
+            border-radius: 20px;
+            text-align: center;
+            max-width: 400px;
+        }
+
+        .modal-content h2 {
+            color: #667eea;
+            margin-bottom: 20px;
+        }
+
+        .modal-content button {
+            padding: 15px 40px;
+            background: #667eea;
+            color: white;
+            border: none;
+            border-radius: 25px;
+            font-size: 18px;
+            font-weight: bold;
+            cursor: pointer;
+            margin-top: 20px;
+        }
+
+        .hidden {
+            display: none;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>🇫🇮 Suomalaiset Lasten Videot 🎬</h1>
+        
+        <div class="timer-section">
+            <div class="timer-display" id="timerDisplay">10:00</div>
+            <button class="timer-btn start-btn" id="startTimer">▶️ Aloita</button>
+            <button class="timer-btn pause-btn" id="pauseTimer" disabled>⏸️ Keskeytä</button>
+            <button class="timer-btn reset-btn" id="resetTimer">🔄 Nollaa</button>
+        </div>
+
+        <div class="controls">
+            <div class="theme-buttons">
+                <button class="theme-btn active" data-theme="lapset">👶 Lapset</button>
+                <button class="theme-btn" data-theme="pelit">🎮 Pelit</button>
+                <button class="theme-btn" data-theme="askartelut">✂️ Askartelut</button>
+                <button class="theme-btn" data-theme="urheilu">⚽ Urheilu</button>
+            </div>
+            <div class="search-container">
+                <input type="text" class="search-input" id="searchInput" placeholder="Hae videoita suomeksi...">
+                <button class="search-btn" id="searchBtn">🔍 Hae</button>
+            </div>
+        </div>
+
+        <div class="player-section hidden" id="playerSection">
+            <div class="now-playing" id="nowPlaying">
+                <h3>Nyt toistetaan:</h3>
+                <p id="currentTitle">-</p>
+            </div>
+            <div class="video-container">
+                <div id="player"></div>
+            </div>
+        </div>
+
+        <div id="videoResults" class="video-grid"></div>
+    </div>
+
+    <div class="time-up-modal" id="timeUpModal">
+        <div class="modal-content">
+            <h2>⏰ Aika loppui!</h2>
+            <p>10 minuuttia on kulunut. Aika lopettaa katselu!</p>
+            <button id="closeModal">OK</button>
+        </div>
+    </div>
+
+    <!-- Load YouTube IFrame Player API -->
+    <script src="https://www.youtube.com/iframe_api"></script>
+    
+    <script>
+        // YouTube API Key
+        const API_KEY = 'AIzaSyD7bdPgTIbe_ZrZsNb2SDHXnSnCPzNJweU';
+        const API_URL = 'https://www.googleapis.com/youtube/v3/search';
+
+        // YouTube Player
+        let player;
+        let playerReady = false;
+
+        // Timer variables
+        let timerInterval = null;
+        let timeRemaining = 600; // 10 minutes in seconds
+        let isTimerRunning = false;
+
+        // Theme keywords in Finnish
+        const themeKeywords = {
+            'lapset': 'lasten videot suomeksi',
+            'pelit': 'pelit lapsille suomeksi',
+            'askartelut': 'askartelut lapsille suomeksi',
+            'urheilu': 'urheilu lapsille suomeksi'
+        };
+
+        let currentTheme = 'lapset';
+
+        // DOM elements
+        const themeButtons = document.querySelectorAll('.theme-btn');
+        const searchInput = document.getElementById('searchInput');
+        const searchBtn = document.getElementById('searchBtn');
+        const videoResults = document.getElementById('videoResults');
+        const playerSection = document.getElementById('playerSection');
+        const nowPlaying = document.getElementById('nowPlaying');
+        const currentTitle = document.getElementById('currentTitle');
+        const timerDisplay = document.getElementById('timerDisplay');
+        const startTimerBtn = document.getElementById('startTimer');
+        const pauseTimerBtn = document.getElementById('pauseTimer');
+        const resetTimerBtn = document.getElementById('resetTimer');
+        const timeUpModal = document.getElementById('timeUpModal');
+        const closeModalBtn = document.getElementById('closeModal');
+
+        // YouTube IFrame API callback
+        function onYouTubeIframeAPIReady() {
+            player = new YT.Player('player', {
+                height: '100%',
+                width: '100%',
+                playerVars: {
+                    'autoplay': 0,
+                    'controls': 1,
+                    'rel': 0,              // Don't show related videos from other channels
+                    'modestbranding': 1,   // Minimal YouTube branding
+                    'fs': 1,               // Allow fullscreen
+                    'disablekb': 0,        // Enable keyboard controls
+                    'iv_load_policy': 3,   // Hide video annotations
+                    'cc_load_policy': 1,   // Show captions
+                    'cc_lang_pref': 'fi',  // Prefer Finnish captions
+                    'hl': 'fi',            // Interface language Finnish
+                },
+                events: {
+                    'onReady': onPlayerReady,
+                    'onStateChange': onPlayerStateChange,
+                    'onError': onPlayerError
+                }
+            });
+        }
+
+        function onPlayerReady(event) {
+            playerReady = true;
+            console.log('Player ready!');
+        }
+
+        function onPlayerStateChange(event) {
+            // If video ends, you could auto-load next video or do something else
+            if (event.data == YT.PlayerState.ENDED) {
+                console.log('Video ended');
+            }
+        }
+
+        function onPlayerError(event) {
+            let errorMsg = 'Tätä videota ei voi toistaa.';
+            
+            // Error codes from YouTube API
+            switch(event.data) {
+                case 2:
+                    errorMsg = 'Virheellinen video ID.';
+                    break;
+                case 5:
+                    errorMsg = 'HTML5-soittimen virhe.';
+                    break;
+                case 100:
+                    errorMsg = 'Videota ei löytynyt tai se on poistettu.';
+                    break;
+                case 101:
+                case 150:
+                    errorMsg = 'Videon omistaja ei salli upotusta. Yritä toista videota.';
+                    break;
+            }
+            
+            alert('⚠️ ' + errorMsg);
+            console.error('YouTube Player Error:', event.data);
+        }
+
+        // Initialize
+        loadVideos(themeKeywords[currentTheme]);
+
+        // Theme button clicks
+        themeButtons.forEach(btn => {
+            btn.addEventListener('click', () => {
+                themeButtons.forEach(b => b.classList.remove('active'));
+                btn.classList.add('active');
+                currentTheme = btn.dataset.theme;
+                loadVideos(themeKeywords[currentTheme]);
+            });
+        });
+
+        // Search functionality
+        searchBtn.addEventListener('click', performSearch);
+        searchInput.addEventListener('keypress', (e) => {
+            if (e.key === 'Enter') performSearch();
+        });
+
+        function performSearch() {
+            const query = searchInput.value.trim();
+            if (query) {
+                loadVideos(query + ' suomeksi');
+            }
+        }
+
+        // Load videos from YouTube
+        async function loadVideos(query) {
+            videoResults.innerHTML = '<div class="loading">Ladataan videoita...</div>';
+
+            try {
+                // First, search for videos
+                const searchParams = new URLSearchParams({
+                    part: 'snippet',
+                    q: query,
+                    type: 'video',
+                    relevanceLanguage: 'fi',
+                    videoEmbeddable: 'true',
+                    videoSyndicated: 'true',
+                    safeSearch: 'strict',
+                    maxResults: 20, // Get more results to filter
+                    key: API_KEY
+                });
+
+                console.log('Searching for:', query);
+                const searchResponse = await fetch(`${API_URL}?${searchParams}`);
+                const searchData = await searchResponse.json();
+
+                console.log('Search results:', searchData);
+
+                if (searchData.error) {
+                    throw new Error(searchData.error.message);
+                }
+
+                if (!searchData.items || searchData.items.length === 0) {
+                    videoResults.innerHTML = '<div class="error">Ei videoita löytynyt.</div>';
+                    return;
+                }
+
+                console.log('Found', searchData.items.length, 'videos');
+
+                // Get video IDs
+                const videoIds = searchData.items.map(item => item.id.videoId).join(',');
+
+                // Fetch detailed video info to double-check embeddability
+                const detailsParams = new URLSearchParams({
+                    part: 'snippet,status,contentDetails',
+                    id: videoIds,
+                    key: API_KEY
+                });
+
+                console.log('Fetching details for video IDs...');
+                const detailsResponse = await fetch(`https://www.googleapis.com/youtube/v3/videos?${detailsParams}`);
+                const detailsData = await detailsResponse.json();
+
+                console.log('Video details:', detailsData);
+
+                if (detailsData.error) {
+                    throw new Error(detailsData.error.message);
+                }
+
+                // Filter only truly embeddable videos
+                const embeddableVideos = detailsData.items.filter(video => {
+                    const isEmbeddable = video.status.embeddable === true;
+                    const isPublic = video.status.privacyStatus === 'public';
+                    console.log(`Video ${video.id}: embeddable=${isEmbeddable}, public=${isPublic}`);
+                    return isEmbeddable && isPublic;
+                }).slice(0, 12); // Take first 12
+
+                console.log('Embeddable videos:', embeddableVideos.length);
+
+                if (embeddableVideos.length === 0) {
+                    videoResults.innerHTML = '<div class="error">❌ Ei upotettavia videoita löytynyt.<br><br>Valitettavasti monet sisällöntuottajat estävät videoiden upottamisen.<br><br>Kokeile hakea: "Yle Lasten", "Pikku Kakkonen", tai "lasten laulut"</div>';
+                    return;
+                }
+
+                displayVideos(embeddableVideos);
+            } catch (error) {
+                console.error('Error loading videos:', error);
+                videoResults.innerHTML = `<div class="error">Virhe videoiden lataamisessa: ${error.message}<br><br>Tarkista selaimen konsoli (F12) lisätiedoille.</div>`;
+            }
+        }
+
+        // Display videos
+        function displayVideos(videos) {
+            if (!videos || videos.length === 0) {
+                videoResults.innerHTML = '<div class="error">Ei upotettavia videoita löytynyt. Kokeile toista hakua.</div>';
+                return;
+            }
+
+            videoResults.innerHTML = videos.map(video => `
+                <div class="video-card" onclick="playVideo('${video.id}', '${escapeHtml(video.snippet.title)}')">
+                    <img class="video-thumbnail" src="${video.snippet.thumbnails.medium.url}" alt="${escapeHtml(video.snippet.title)}">
+                    <div class="video-info">
+                        <div class="video-title">${video.snippet.title}</div>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        // Escape HTML to prevent XSS
+        function escapeHtml(text) {
+            const map = {
+                '&': '&amp;',
+                '<': '&lt;',
+                '>': '&gt;',
+                '"': '&quot;',
+                "'": '&#039;'
+            };
+            return text.replace(/[&<>"']/g, m => map[m]);
+        }
+
+        // Play video
+        function playVideo(videoId, title) {
+            console.log('Playing video:', videoId, title);
+            console.log('Player ready:', playerReady);
+            console.log('Player object:', player);
+            
+            playerSection.classList.remove('hidden');
+            currentTitle.textContent = title;
+            
+            if (playerReady && player && player.loadVideoById) {
+                console.log('Loading video immediately');
+                player.loadVideoById(videoId);
+                playerSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+            } else {
+                // If player not ready yet, wait a bit and try again
+                console.log('Player not ready, waiting...');
+                setTimeout(() => {
+                    console.log('Retrying after delay. Player ready:', playerReady);
+                    if (player && player.loadVideoById) {
+                        player.loadVideoById(videoId);
+                        playerSection.scrollIntoView({ behavior: 'smooth', block: 'start' });
+                    } else {
+                        alert('Videosoitin ei ole vielä valmis. Odota hetki ja yritä uudelleen.');
+                    }
+                }, 1000);
+            }
+        }
+
+        // Timer functions
+        function updateTimerDisplay() {
+            const minutes = Math.floor(timeRemaining / 60);
+            const seconds = timeRemaining % 60;
+            timerDisplay.textContent = `${minutes}:${seconds.toString().padStart(2, '0')}`;
+            
+            if (timeRemaining <= 60) {
+                timerDisplay.classList.add('warning');
+            } else {
+                timerDisplay.classList.remove('warning');
+            }
+        }
+
+        function startTimer() {
+            if (!isTimerRunning) {
+                isTimerRunning = true;
+                startTimerBtn.disabled = true;
+                pauseTimerBtn.disabled = false;
+                
+                timerInterval = setInterval(() => {
+                    timeRemaining--;
+                    updateTimerDisplay();
+                    
+                    if (timeRemaining <= 0) {
+                        stopTimer();
+                        showTimeUpModal();
+                    }
+                }, 1000);
+            }
+        }
+
+        function pauseTimer() {
+            if (isTimerRunning) {
+                isTimerRunning = false;
+                clearInterval(timerInterval);
+                startTimerBtn.disabled = false;
+                pauseTimerBtn.disabled = true;
+            }
+        }
+
+        function resetTimer() {
+            pauseTimer();
+            timeRemaining = 600;
+            updateTimerDisplay();
+            startTimerBtn.disabled = false;
+        }
+
+        function stopTimer() {
+            pauseTimer();
+            if (player && player.pauseVideo) {
+                player.pauseVideo();
+            }
+        }
+
+        function showTimeUpModal() {
+            timeUpModal.classList.add('show');
+        }
+
+        // Event listeners for timer
+        startTimerBtn.addEventListener('click', startTimer);
+        pauseTimerBtn.addEventListener('click', pauseTimer);
+        resetTimerBtn.addEventListener('click', resetTimer);
+        closeModalBtn.addEventListener('click', () => {
+            timeUpModal.classList.remove('show');
+            resetTimer();
+            if (player && player.stopVideo) {
+                player.stopVideo();
+            }
+        });
+    </script>
+</body>
+</html>
